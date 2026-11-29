@@ -14,16 +14,9 @@ cd elnino-forecast
 pip install -r requirements.txt
 ```
 
-### Data (not stored in Git, about 137 MB)
+### Data (included in `data/`, about 137 MB)
 
-Download the files from Zenodo, [doi.org/10.5281/zenodo.23882032](https://doi.org/10.5281/zenodo.23882032) (CC BY 4.0), into the `data/` folder:
-
-```bash
-cd data
-for f in era5_sst_msl_monthly_1940_2026.nc mslp_coarse.nc sst.mnmean.nc; do
-  curl -L -o "$f" "https://zenodo.org/records/23882032/files/$f?download=1"
-done
-```
+The data files are in the repository, so cloning gives you everything (the first clone takes a little longer). Source: Zenodo, [doi.org/10.5281/zenodo.23882032](https://doi.org/10.5281/zenodo.23882032) (CC BY 4.0, B. Deremble and E. Provenzano). Please don't modify these files: write any derived data to a new file.
 
 | File | Content | Period |
 |---|---|---|
@@ -36,7 +29,7 @@ Only the ERA5 box file reaches 2023 and 2026.
 ## Repository layout
 
 ```
-data/        the .nc files (ignored by Git)
+data/        the .nc files and their readme (from Zenodo)
 docs/        work plan (Word)
 notebooks/   one notebook per stage of the project
 src/utils.py shared functions: loading, anomalies, ONI, features, splits, evaluation

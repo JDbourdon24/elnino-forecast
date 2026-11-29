@@ -1,7 +1,3 @@
-# Data files (download from Zenodo, see README)
-data/*
-!data/.gitkeep
-
 # Python / Jupyter
 __pycache__/
 *.pyc
