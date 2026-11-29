@@ -8,6 +8,8 @@ The full step-by-step plan, task tracker and open decisions are in [`docs/ElNino
 
 ## Getting started
 
+New to Git or GitHub? Read [`HOW_TO_USE_THIS.md`](HOW_TO_USE_THIS.md) first.
+
 ```bash
 git clone https://github.com/JDbourdon24/elnino-forecast.git
 cd elnino-forecast
