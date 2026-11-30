@@ -110,6 +110,69 @@ def soi_from_global(msl_global, base=("1979", "2023")):
     return (soi / soi.sel(time=slice(*base)).std()).rename("SOI")
 
 
+def prepare_indices(ds, base):
+    """All monthly indices used in the project, with anomalies relative to `base`.
+
+    Returns a dict with:
+      n34_anom : raw Niño 3.4 SST anomaly (°C)         -> features
+      oni      : centred 3-month mean of n34_anom (°C) -> target only
+      msl_box  : box-mean pressure anomaly (hPa)
+      msl_grad : west-half minus east-half pressure anomaly (hPa)
+    """
+    n34 = area_weighted_mean(ds["sst"], **NINO34)
+    n34_anom = monthly_anomaly(n34, base)
+    msl_hpa = ds["msl"] / 100
+    msl_box = monthly_anomaly(area_weighted_mean(msl_hpa, -5, 5, 190, 240), base)
+    west = area_weighted_mean(msl_hpa, -5, 5, 190, 215)
+    east = area_weighted_mean(msl_hpa, -5, 5, 215, 240)
+    msl_grad = monthly_anomaly(west - east, base)
+    return {"n34_anom": n34_anom, "oni": oni_from_anomaly(n34_anom),
+            "msl_box": msl_box, "msl_grad": msl_grad}
+
+
+# ---------------------------------------------------------------------------
+# EOFs / PCA (Tutorial 08)
+# ---------------------------------------------------------------------------
+def compute_eofs(field, base, train_end, n_modes=3, coarsen=4, prefix="pc"):
+    """EOFs of a (time, latitude, longitude) field, fitted on the TRAINING period only.
+
+    Same method as Tutorial 08: monthly anomalies, sqrt(cos(lat)) weights,
+    stack the grid, covariance matrix with np.cov, eigenvectors with np.linalg.eigh.
+    The 0.25° field is first averaged to 1° (coarsen=4) to keep the covariance
+    matrix small (about 500 x 500).
+
+    Returns
+      pcs  : DataFrame (time x n_modes), all months projected on the training EOFs,
+             scaled to unit variance over the training period
+      eofs : DataArray (mode, latitude, longitude), the spatial patterns
+      frac : explained variance fraction of every mode (training period)
+    """
+    anom = monthly_anomaly(field, base)
+    if coarsen > 1:
+        anom = anom.coarsen(latitude=coarsen, longitude=coarsen, boundary="trim").mean()
+    w = np.sqrt(np.cos(np.deg2rad(anom.latitude)))
+    X = (anom * w).stack(space=("latitude", "longitude")).transpose("time", "space")
+    X_train = X.sel(time=slice(None, train_end)).values
+
+    lam, V = np.linalg.eigh(np.cov(X_train.T))
+    order = np.argsort(lam)[::-1]
+    lam, V = lam[order], V[:, order]
+
+    # Sign convention: positive mode = positive mean anomaly over the box
+    signs = np.sign(V[:, :n_modes].mean(axis=0))
+    signs[signs == 0] = 1
+    V = V[:, :n_modes] * signs
+
+    pcs = X.values @ V / np.sqrt(lam[:n_modes])
+    cols = [f"{prefix}{k + 1}" for k in range(n_modes)]
+    pcs = pd.DataFrame(pcs, index=pd.DatetimeIndex(X.time.values), columns=cols)
+
+    eofs = xr.DataArray(V.T, dims=("mode", "space"),
+                        coords={"mode": np.arange(1, n_modes + 1), "space": X.space})
+    eofs = eofs.unstack("space") / w
+    return pcs, eofs, lam / lam.sum()
+
+
 # ---------------------------------------------------------------------------
 # Supervised dataset
 # ---------------------------------------------------------------------------
@@ -134,6 +197,19 @@ def make_features(n34_anom, msl_box_anom=None, msl_grad_anom=None):
     m = X.index.month
     X["month_sin"] = np.sin(2 * np.pi * m / 12)
     X["month_cos"] = np.cos(2 * np.pi * m / 12)
+    return X
+
+
+def add_season_interactions(X, cols=("n34_t", "n34_tend3")):
+    """Products feature x sin/cos(month).
+
+    Lets LINEAR models use a different weight for each season of the year
+    (needed to represent the spring predictability barrier). Trees do not need them.
+    """
+    X = X.copy()
+    for c in cols:
+        X[f"{c}_x_sin"] = X[c] * X["month_sin"]
+        X[f"{c}_x_cos"] = X[c] * X["month_cos"]
     return X
 
 

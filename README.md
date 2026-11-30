@@ -40,7 +40,7 @@ src/utils.py shared functions: loading, anomalies, ONI, features, splits, evalua
 | Notebook | Content | Status |
 |---|---|---|
 | `01_data_and_target.ipynb` | Load data, ONI and phases, leak-free features, train/test split, baselines (steps 1–8) | ✅ done |
-| `02_regression_models.ipynb` | OLS, Ridge/Lasso, PCA, k-NN analogues, random forest, boosting, MLP | ⬜ to do |
+| `02_regression_models.ipynb` | OLS, Ridge/Lasso, EOF/PCA features, k-NN analogue, random forest, gradient boosting, MLP | ✅ done |
 | `03_classification.ipynb` | Phase prediction: LDA/QDA, logistic regression | ⬜ to do |
 | `04_case_studies.ipynb` | Skill vs lead, spring barrier, 1997/2015/2023/2026 forecasts, with/without pressure | ⬜ to do |
 
@@ -60,6 +60,23 @@ src/utils.py shared functions: loading, anomalies, ONI, features, splits, evalua
 | Persistence skill | 0.29 | −0.14 | −0.38 | −0.46 |
 
 Persistence is already worse than "always normal" at 6 months. Our models need to close that gap.
+
+## Regression results (notebook 02, test 1991–2026)
+
+Skill = 1 − RMSE / RMSE(climatology). Higher is better, and 0 means no better than "always normal".
+
+| Model | τ = 3 | τ = 6 | τ = 9 | τ = 12 |
+|---|---|---|---|---|
+| OLS | **0.51** | **0.29** | **0.10** | **0.05** |
+| Ridge | **0.51** | 0.28 | 0.06 | 0.01 |
+| Lasso | **0.51** | 0.23 | 0.06 | 0.00 |
+| k-NN analogue | 0.41 | 0.21 | 0.08 | **0.05** |
+| MLP | 0.46 | 0.21 | 0.04 | −0.01 |
+| Gradient boosting | 0.46 | 0.19 | 0.04 | −0.02 |
+| Random forest | 0.44 | 0.20 | 0.02 | −0.03 |
+| Persistence | 0.29 | −0.14 | −0.38 | −0.46 |
+
+Main points: there is real skill up to about 6 months and almost none beyond. Simple linear models beat the non-linear ones, given only about 600 training months. Forecasts underestimate the peaks of super events. Box pressure adds almost nothing. With models trained up to 1990, the 2026 onset is not predicted 6 months ahead; notebook 04 tests this properly with training up to the issue date.
 
 ## Known data issues
 
