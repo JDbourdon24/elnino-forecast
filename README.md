@@ -1,8 +1,8 @@
 # Could the 2026 super El Niño have been predicted?
 
-Course project for **Machine Learning for Climate and Energy**.
+Course project for **Machine Learning for Climate and Energy**, following the project brief *Forecasting El Niño: could the super El Niño have been predicted?* (`project_super_elnino.ipynb`, E. Provenzano, LOCEAN-IPSL). The brief is our only reference.
 
-We predict the **Oceanic Niño Index (ONI)**, the 3-month mean sea-surface-temperature anomaly in the Niño 3.4 box (5°S–5°N, 170°W–120°W), 1 to 12 months ahead. Then we check whether our models would have seen the 2026 super El Niño coming from early-2026 data. We also test them on the past super events of 1997–98, 2015–16 and 2023–24.
+We predict the **Oceanic Niño Index (ONI)**, the 3-month mean sea-surface-temperature anomaly in the Niño 3.4 box (5°S–5°N, 170°W–120°W), 3, 6, 9 and 12 months ahead. Then we check whether our models would have seen the 2026 super El Niño coming from early-2026 data. We also test them on the past super events of 1997–98, 2015–16 and 2023–24.
 
 The full step-by-step plan, task tracker and open decisions are in [`docs/ElNino_project_work_plan.docx`](docs/ElNino_project_work_plan.docx).
 
@@ -53,16 +53,16 @@ src/utils.py shared functions: loading, anomalies, ONI, features, splits, evalua
 
 ## Current baseline scores (test 1991–2026)
 
-| Lead τ (months) | 1 | 3 | 6 | 9 | 12 |
-|---|---|---|---|---|---|
-| Persistence RMSE (°C) | 0.25 | 0.63 | 1.01 | 1.23 | 1.29 |
-| Climatology RMSE (°C) | 0.88 | 0.89 | 0.89 | 0.89 | 0.88 |
-| Persistence skill | 0.71 | 0.29 | −0.14 | −0.38 | −0.46 |
+| Lead τ (months) | 3 | 6 | 9 | 12 |
+|---|---|---|---|---|
+| Persistence RMSE (°C) | 0.63 | 1.01 | 1.23 | 1.29 |
+| Climatology RMSE (°C) | 0.89 | 0.89 | 0.89 | 0.88 |
+| Persistence skill | 0.29 | −0.14 | −0.38 | −0.46 |
 
-Persistence is worse than "always normal" beyond about 5 months. Our models need to close that gap.
+Persistence is already worse than "always normal" at 6 months. Our models need to close that gap.
 
 ## Known data issues
 
-- The SOI in the provided project notebook was computed from the box-only file, so it used two points *inside* the box. The real SOI (`utils.soi_from_global`) correlates at −0.75 with the ONI, compared with −0.59 for the box version, but it only exists until March 2023.
+- The SOI code in the brief reads Tahiti and Darwin from the box-only file, so it used two points *inside* the box. The real SOI (`utils.soi_from_global`) correlates at −0.75 with the ONI, compared with −0.59 for the box version, but it only exists until March 2023.
 - The climatology base period shifts peak ONI values by about 0.1–0.2 °C. With a 1991–2020 base, 2023–24 peaks at 1.89 and is not "super" (threshold +2.0).
 - Land points in `sst.mnmean.nc` hold filled values, not NaN, so mask or crop before using it.
