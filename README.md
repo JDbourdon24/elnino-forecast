@@ -4,6 +4,8 @@ Course project for **Machine Learning for Climate and Energy**, following the pr
 
 We predict the **Oceanic Niño Index (ONI)**, the 3-month mean sea-surface-temperature anomaly in the Niño 3.4 box (5°S–5°N, 170°W–120°W), 3, 6, 9 and 12 months ahead. Then we check whether our models would have seen the 2026 super El Niño coming from early-2026 data. We also test them on the past super events of 1997–98, 2015–16 and 2023–24.
 
+> **📌 The notebook to hand in is [`final.ipynb`](final.ipynb).** It is self-contained (it only needs the `data/` folder) and covers the data, method, models, results for the five guiding questions, and conclusions. The notebooks in `notebooks/` are our working notebooks.
+
 The full step-by-step plan, task tracker and open decisions are in [`docs/ElNino_project_work_plan.docx`](docs/ElNino_project_work_plan.docx).
 
 ## Getting started
@@ -39,9 +41,10 @@ src/utils.py shared functions: loading, anomalies, ONI, features, splits, evalua
 
 | Notebook | Content | Status |
 |---|---|---|
+| **`final.ipynb`** (repo root) | **Submission: everything in one notebook, including phase classification (Q4)** | ✅ done |
 | `01_data_and_target.ipynb` | Load data, ONI and phases, leak-free features, train/test split, baselines (steps 1–8) | ✅ done |
 | `02_regression_models.ipynb` | OLS, Ridge/Lasso, EOF/PCA features, k-NN analogue, random forest, gradient boosting, MLP | ✅ done |
-| `03_classification.ipynb` | Phase prediction: LDA/QDA, logistic regression | ⬜ to do |
+| `03_classification.ipynb` | Phase prediction (now covered in `final.ipynb`, Section 7) | ➖ not needed |
 | `04_case_studies.ipynb` | Retrospective forecasts for 1997/2015/2023/2026, when the signal appears, pressure/SOI, spring barrier | ✅ done |
 
 ## Rules we follow

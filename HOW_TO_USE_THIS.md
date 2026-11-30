@@ -72,6 +72,7 @@ Use clear messages like "Add k-NN analogue model" (not "stuff").
 
 | Folder / file | What's in it |
 |---|---|
+| `final.ipynb` | **The notebook we hand in**: everything in one place |
 | `README.md` | Project summary, current scores, known data issues |
 | `docs/ElNino_project_work_plan.docx` | Step-by-step plan, task tracker, decisions to take |
 | `data/` | The three data files from Zenodo (don't edit them) |
