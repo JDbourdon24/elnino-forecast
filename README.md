@@ -42,7 +42,7 @@ src/utils.py shared functions: loading, anomalies, ONI, features, splits, evalua
 | `01_data_and_target.ipynb` | Load data, ONI and phases, leak-free features, train/test split, baselines (steps 1–8) | ✅ done |
 | `02_regression_models.ipynb` | OLS, Ridge/Lasso, EOF/PCA features, k-NN analogue, random forest, gradient boosting, MLP | ✅ done |
 | `03_classification.ipynb` | Phase prediction: LDA/QDA, logistic regression | ⬜ to do |
-| `04_case_studies.ipynb` | Skill vs lead, spring barrier, 1997/2015/2023/2026 forecasts, with/without pressure | ⬜ to do |
+| `04_case_studies.ipynb` | Retrospective forecasts for 1997/2015/2023/2026, when the signal appears, pressure/SOI, spring barrier | ✅ done |
 
 ## Rules we follow
 
@@ -77,6 +77,24 @@ Skill = 1 − RMSE / RMSE(climatology). Higher is better, and 0 means no better 
 | Persistence | 0.29 | −0.14 | −0.38 | −0.46 |
 
 Main points: there is real skill up to about 6 months and almost none beyond. Simple linear models beat the non-linear ones, given only about 600 training months. Forecasts underestimate the peaks of super events. Box pressure adds almost nothing. With models trained up to 1990, the 2026 onset is not predicted 6 months ahead; notebook 04 tests this properly with training up to the issue date.
+
+## Main answer (notebook 04)
+
+The models are retrained at every issue date, using only what was known at that date.
+
+**From January 2026, the super El Niño could not have been predicted.** OLS forecast a November 2026 ONI of 0.0 °C, and the k-NN analogue 0.3 °C. From March 2026 there is a weak warm signal (0.5–0.8 °C). The models first call a "super" event (≥ 2.0 °C) in June–July 2026.
+
+The three past super events follow the same pattern. January forecasts are neutral, El Niño shows up in February–May, and "super" only in June–September. The cause is the **spring predictability barrier**:
+
+| Lead time | 3 months | 6 months | 9 months |
+|---|---|---|---|
+| Skill, forecasts crossing April–May | 0.19 | 0.05 | ≈ 0 |
+| Skill, forecasts not crossing spring | 0.57 | 0.40 | 0.26 |
+
+Other findings:
+- **Hardest events:** 1997–98 and 2015–16. **Easiest:** 2023–24.
+- **Box pressure:** does not help.
+- **Real SOI:** helps a little for 1997–98 only. It can't be tested later because the global pressure file stops in 2023.
 
 ## Known data issues
 
